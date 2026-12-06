@@ -25,7 +25,7 @@ async function postJson(url, headers, body) {
 const providers = {
   gemini: async (question) => {
     if (!process.env.GEMINI_API_KEY) throw new Error("Nincs beállítva a GEMINI_API_KEY.");
-    const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+    const model = process.env.GEMINI_MODEL || "gemini-3.8-flash";
     const data = await postJson(
       `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
       { "x-goog-api-key": process.env.GEMINI_API_KEY },
