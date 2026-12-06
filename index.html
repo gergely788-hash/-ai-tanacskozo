@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Tanácskozó</title>
+<style>
+:root{color-scheme:dark;--bg:#10131c;--panel:#1b2130;--line:#30394b;--text:#f2f5fb;--muted:#aab4c7;--accent:#8b7cff}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:radial-gradient(ellipse at top,#25294a 0,#10131c 55%);color:var(--text);min-height:100vh}
+main{max-width:1100px;margin:auto;padding:26px 16px 50px}header{text-align:center;margin:10px 0 26px}.logo{font-size:38px}h1{margin:6px 0;font-size:clamp(28px,5vw,42px)}header p{color:var(--muted)}
+.panel,.answer{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}label{display:block;font-weight:650;margin-bottom:10px}
+textarea{width:100%;min-height:125px;resize:vertical;border-radius:12px;border:1px solid var(--line);background:#111723;color:var(--text);padding:14px;font:inherit}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:14px}button{border:0;border-radius:12px;background:var(--accent);color:white;font-weight:700;font-size:16px;padding:13px 20px;cursor:pointer}button:disabled{opacity:.55;cursor:wait}
+.note{font-size:13px;color:var(--muted);line-height:1.5}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}.answer{margin:0;min-height:150px}.answer h2{font-size:18px;margin:0 0 12px}.answer p{white-space:pre-wrap;line-height:1.6;color:#e0e6f2;overflow-wrap:anywhere}.status{font-size:12px;color:#c7c2ff;margin-left:8px}.error{color:#ffb4b4!important}footer{color:var(--muted);font-size:12px;text-align:center;margin-top:22px}
+</style></head>
+<body><main>
+<header><div class="logo">🧠</div><h1>AI Tanácskozó</h1><p>Egy kérdés. Négy AI válasza. Egy helyen.</p></header>
+<section class="panel">
+<label for="question">Mit szeretnél megkérdezni?</label><textarea id="question" placeholder="Írd ide a kérdésedet…"></textarea>
+<div class="controls"><button id="ask">Kérdezd meg mindet!</button><span class="note">Gemini · Grok · Perplexity · ChatGPT</span></div>
+<p class="note">A válaszok a szolgáltatók API-jain keresztül érkeznek. Az API-használat díjköteles lehet. A kulcsokat a háttérszerver tárolja, nem ez a böngészőoldal.</p>
+</section>
+<section class="grid" aria-live="polite">
+<article class="answer"><h2>✨ Gemini <span class="status" id="s-gemini"></span></h2><p id="gemini">A válasz itt jelenik meg.</p></article>
+<article class="answer"><h2>𝕏 Grok <span class="status" id="s-grok"></span></h2><p id="grok">A válasz itt jelenik meg.</p></article>
+<article class="answer"><h2>🔎 Perplexity <span class="status" id="s-perplexity"></span></h2><p id="perplexity">A válasz itt jelenik meg.</p></article>
+<article class="answer"><h2>🤖 ChatGPT <span class="status" id="s-chatgpt"></span></h2><p id="chatgpt">A válasz itt jelenik meg.</p></article>
+</section><footer>AI Tanácskozó · Saját futtatású webapp</footer></main>
+<script>
+const button=document.getElementById('ask');
+button.addEventListener('click',async()=>{
+ const question=document.getElementById('question').value.trim();
+ if(!question){alert('Előbb írd be a kérdésedet!');return;}
+ button.disabled=true;button.textContent='Válaszok érkeznek…';
+ ['gemini','grok','perplexity','chatgpt'].forEach(id=>{document.getElementById(id).textContent='Lekérdezés folyamatban…';document.getElementById('s-'+id).textContent='Kérdezés…';});
+ try{
+  const response=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question})});
+  const data=await response.json();if(!response.ok)throw new Error(data.error||'Szerverhiba');
+  data.results.forEach(r=>{document.getElementById(r.name).textContent=r.answer;document.getElementById(r.name).className=r.ok?'':'error';document.getElementById('s-'+r.name).textContent=r.ok?'Kész':'Hiba';});
+ }catch(e){alert('Nem sikerült lekérdezni a szervert: '+e.message);}
+ finally{button.disabled=false;button.textContent='Kérdezd meg mindet!';}
+});
+</script></body></html>
